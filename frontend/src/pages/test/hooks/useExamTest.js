@@ -1,13 +1,13 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import api from '../../../api/axios';
 
 export const useExamTest = (examData, examId, onTimeUp) => {
-  const STORAGE_KEYS = {
+  const STORAGE_KEYS = useMemo(() => ({
     STARTED: `exam_started_${examId}`,
     TIME_LEFT: `exam_timeLeft_${examId}`,
     ANSWERS: `exam_answers_${examId}`,
     ATTEMPT_ID: `exam_attemptId_${examId}`,
-  };
+  }), [examId]);
 
   const totalDuration = examData?.duration_minutes * 60 || 3600;
 
@@ -141,7 +141,16 @@ export const useExamTest = (examData, examId, onTimeUp) => {
     } finally {
       setSubmitting(false);
     }
-  }, [attemptId, submitting, convertAnswersToArray, userAnswers]);
+  }, [
+    attemptId,
+    submitting,
+    convertAnswersToArray,
+    userAnswers,
+    STORAGE_KEYS.STARTED,
+    STORAGE_KEYS.TIME_LEFT,
+    STORAGE_KEYS.ANSWERS,
+    STORAGE_KEYS.ATTEMPT_ID,
+  ]);
 
   // Lưu answers vào localStorage và gửi lên server
   useEffect(() => {
@@ -177,7 +186,7 @@ export const useExamTest = (examData, examId, onTimeUp) => {
 
       return () => clearTimeout(saveTimer);
     }
-  }, [userAnswers, started, submitted, attemptId, convertAnswersToArray]);
+  }, [userAnswers, started, submitted, attemptId, convertAnswersToArray, STORAGE_KEYS.ANSWERS]);
 
   // Timer countdown
   useEffect(() => {
@@ -211,7 +220,7 @@ export const useExamTest = (examData, examId, onTimeUp) => {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [started, submitted, handleSubmit, onTimeUp, attemptId]);
+  }, [started, submitted, handleSubmit, onTimeUp, attemptId, STORAGE_KEYS.TIME_LEFT]);
 
   const handleStart = useCallback(async () => {
     try {
@@ -255,7 +264,14 @@ export const useExamTest = (examData, examId, onTimeUp) => {
       console.error('Error details:', error.response?.data);
       return { success: false, error: error.response?.data?.message || 'Không thể bắt đầu bài kiểm tra' };
     }
-  }, [examId, totalDuration]);
+  }, [
+    examId,
+    totalDuration,
+    STORAGE_KEYS.STARTED,
+    STORAGE_KEYS.TIME_LEFT,
+    STORAGE_KEYS.ATTEMPT_ID,
+    STORAGE_KEYS.ANSWERS,
+  ]);
 
   const handleAnswerChange = useCallback((sectionIndex, questionIndex, answer) => {
     const key = `${sectionIndex}-${questionIndex}`;

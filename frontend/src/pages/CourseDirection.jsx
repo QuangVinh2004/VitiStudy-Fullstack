@@ -133,6 +133,7 @@ function CourseDirection() {
                     <div className="flex items-start gap-4">
                         <img
                             src={course.teacher_avatar || "https://i.pravatar.cc/150"}
+                            alt={course.teacher_name || "Giảng viên"}
                             className="w-16 h-16 rounded-full object-cover"
                         />
                         <div>
@@ -148,7 +149,7 @@ function CourseDirection() {
             {/* ===== KIẾN THỨC ===== */}
             <div className="flex justify-center items-center w-full mt-40">
                 <div className="rounded-xl shadow-2xl bg-white/70 p-4 flex gap-6">
-                    <img src={ChildImage} className="w-96 rounded-lg" />
+                    <img src={ChildImage} alt="Kiến thức học được" className="w-96 rounded-lg" />
                     <div className="pr-10">
                         <h2 className="text-xl font-bold mb-3">
                             Kiến thức học được

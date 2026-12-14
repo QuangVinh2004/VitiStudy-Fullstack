@@ -1,4 +1,5 @@
 import LogoComponent from "../components/common/LogoComponent";
+import { API_BASE_URL } from "../api/axios";
 import { useState } from "react";
 
 function RegisterModal({ onClose }) {
@@ -27,7 +28,7 @@ function RegisterModal({ onClose }) {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/api/auth/register", {
+      const res = await fetch(`${API_BASE_URL}/auth/register`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -13,7 +13,14 @@ dotenv.config();
 
 const app = express();
 
-app.use(cors());
+const corsOptions = process.env.CLIENT_URL
+  ? {
+      origin: process.env.CLIENT_URL.split(",").map((url) => url.trim()),
+      credentials: true,
+    }
+  : undefined;
+
+app.use(cors(corsOptions));
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);

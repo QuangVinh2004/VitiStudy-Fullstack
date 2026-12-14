@@ -1,4 +1,5 @@
 import LogoComponent from "../components/common/LogoComponent";
+import { API_BASE_URL } from "../api/axios";
 import { AuthContext } from "../context/AuthContext";
 import { useContext, useState } from "react";
 
@@ -13,7 +14,7 @@ function LoginModal({ onClose }) {
     e.preventDefault();
     setError(""); // Reset lỗi trước khi gửi
     try {
-      const response = await fetch("http://localhost:5000/api/auth/login", {
+      const response = await fetch(`${API_BASE_URL}/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

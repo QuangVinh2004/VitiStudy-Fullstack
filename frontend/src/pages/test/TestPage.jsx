@@ -53,7 +53,6 @@ function TestPage() {
     userAnswers,
     submitted,
     submitting,
-    attemptId,
     totalQuestions,
     handleStart,
     handleAnswerChange,

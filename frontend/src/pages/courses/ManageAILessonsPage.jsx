@@ -219,9 +219,6 @@ export default function ManageAILessonsPage() {
 
               <div className="p-6 space-y-4">
                 {section.lessons.map((lesson) => {
-                  const hasContent =
-                    lesson.video_url || lesson.document_url;
-
                   return (
                     <div
                       key={lesson.id}
@@ -335,6 +332,7 @@ export default function ManageAILessonsPage() {
             {thumbnailPreview && (
               <img
                 src={thumbnailPreview}
+                alt="Xem trước ảnh khóa học"
                 className="h-32 rounded object-cover"
               />
             )}
@@ -348,9 +346,10 @@ export default function ManageAILessonsPage() {
               </button>
               <button
                 onClick={updateCourseInfo}
-                className="bg-indigo-600 text-white px-6 py-2 rounded"
+                disabled={savingCourse}
+                className="bg-indigo-600 text-white px-6 py-2 rounded disabled:opacity-50"
               >
-                Lưu
+                {savingCourse ? "Đang lưu..." : "Lưu"}
               </button>
             </div>
           </div>
