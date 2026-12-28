@@ -1,31 +1,55 @@
 import pkg from "pg";
-import dotenv from "dotenv";
+import { env } from "./env.js";
 
-dotenv.config();
 const { Pool } = pkg;
 
-const useSSL =
-  process.env.DB_SSL === "true" ||
-  (Boolean(process.env.DATABASE_URL) && process.env.DB_SSL !== "false");
+const sslConfig = env.db.useSSL ? { ssl: { rejectUnauthorized: false } } : {};
 
-const poolConfig = process.env.DATABASE_URL
+const poolConfig = env.db.connectionString
   ? {
-      connectionString: process.env.DATABASE_URL,
-      ...(useSSL ? { ssl: { rejectUnauthorized: false } } : {}),
+      connectionString: env.db.connectionString,
+      ...sslConfig,
     }
   : {
-      host: process.env.DB_HOST,
-      user: process.env.DB_USER,
-      password: process.env.DB_PASSWORD,
-      database: process.env.DB_NAME,
-      port: process.env.DB_PORT || 5432,
-      ...(useSSL ? { ssl: { rejectUnauthorized: false } } : {}),
+      host: env.db.host,
+      user: env.db.user,
+      password: env.db.password,
+      database: env.db.database,
+      port: env.db.port,
+      ...sslConfig,
     };
 
 const pool = new Pool(poolConfig);
 
-pool.connect()
-  .then(() => console.log("✅ PostgreSQL connected"))
-  .catch(err => console.error("❌ DB connection error:", err));
+export const connectDB = async () => {
+  try {
+    const client = await pool.connect();
+    client.release();
+    console.log("✅ PostgreSQL connected");
+  } catch (err) {
+    console.error("❌ DB connection error:", err.message);
+  }
+};
+
+/**
+ * Run a callback inside a PostgreSQL transaction.
+ * Automatically handles BEGIN, COMMIT, ROLLBACK, and client release.
+ */
+export const withTransaction = async (callback) => {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await callback(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (err) {
+    await client.query("ROLLBACK").catch((rollbackErr) => {
+      console.error("Transaction rollback error:", rollbackErr);
+    });
+    throw err;
+  } finally {
+    client.release();
+  }
+};
 
 export default pool;
