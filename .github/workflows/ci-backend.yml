@@ -13,13 +13,22 @@ on:
       - "backend/**"
       - ".github/workflows/ci-backend.yml"
 
+# Cấp quyền để GITHUB_TOKEN đẩy Docker image lên GHCR
+permissions:
+  contents: read
+  packages: write
+
 # 2. MỌI LỆNH run: SẼ CHẠY BÊN TRONG THƯ MỤC backend/
 defaults:
   run:
     working-directory: backend
+  
+env:
+  IMAGE_NAME: ghcr.io/quangvinh2004/vitistudy-backend
 
 # 3. CÁC CÔNG VIỆC CẦN LÀM
 jobs:
+  #Job 1: kiểm tra code (CI)
   validate:
     name: Kiểm tra code & Docker build
     runs-on: ubuntu-latest
@@ -38,7 +47,7 @@ jobs:
           cache-dependency-path: backend/package-lock.json
 
       # Cài package đúng chính xác theo package-lock.json
-      - name: Install dependencies
+      - name:  Install dependencies
         run: npm ci
 
       # Kiểm tra lỗi cú pháp tất cả file .js trong backend/
@@ -51,3 +60,29 @@ jobs:
       # Build thử Docker image để chắc chắn Dockerfile không lỗi
       - name: Build Docker image
         run: docker build -t vitistudy-backend:${{ github.sha }} .
+        
+  # JOB 2: Đẩy image lên Registry (chỉ chạy sau khi validate PASS và là sự kiện push)
+  build-and-push:
+    name: Build & Push lên GHCR
+    needs: validate
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Đăng nhập vào GitHub Container Registry bằng token tự cấp sẵn
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Build và gắn 2 tag: mã commit (github.sha) + latest
+      - name: Build and push Docker image
+        run: |
+          docker build -t $IMAGE_NAME:${{ github.sha }} -t $IMAGE_NAME:latest .
+          docker push $IMAGE_NAME:${{ github.sha }}
+          docker push $IMAGE_NAME:latest
